@@ -21,7 +21,7 @@
     "cookie-parser": "~1.4.3",
     "debug": "~2.6.3",
     "express": "~4.22.3",
-    "mongodb": "^3.6.2",
+    "mongodb": "^7.8.0",
     "morgan": "~1.12.1",
     "pug": "^3.0.4",
     "serve-favicon": "~2.4.2",

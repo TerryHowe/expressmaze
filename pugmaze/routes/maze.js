@@ -4,10 +4,17 @@ var MongoClient = require('mongodb').MongoClient
 var TextMaze = require('textmaze').TextMaze
 
 var rooms = {}
-MongoClient.connect('mongodb://eddie:1L1M8vWhsiK2fvD7@maze-shard-00-00.k3aki.mongodb.net:27017,maze-shard-00-01.k3aki.mongodb.net:27017,maze-shard-00-02.k3aki.mongodb.net:27017/maze?ssl=true&replicaSet=atlas-2dai9a-shard-0&authSource=admin&retryWrites=true&w=majority', function (err, db) {
-  if (err) throw err
-  db.collection('rooms').find().toArray(function (err, result) {
-    if (err) throw err
+var mongoUri = process.env.MONGODB_URI
+if (!mongoUri) {
+  throw new Error('MONGODB_URI environment variable is required')
+}
+
+var client = new MongoClient(mongoUri)
+client.connect()
+  .then(function () {
+    return client.db().collection('rooms').find().toArray()
+  })
+  .then(function (result) {
     result.forEach(function(room) {
       Object.keys(room.passages).forEach(function(key) {
         room.passages[key] = result[room.passages[key]];
@@ -71,7 +78,10 @@ MongoClient.connect('mongodb://eddie:1L1M8vWhsiK2fvD7@maze-shard-00-00.k3aki.mon
       rooms[r.x.toString() + "," + r.y.toString()] = r;
     });
   })
-})
+  .catch(function (err) {
+    console.error('failed to load maze rooms from MongoDB:', err)
+    process.exit(1)
+  })
 
 class Maze {
 
